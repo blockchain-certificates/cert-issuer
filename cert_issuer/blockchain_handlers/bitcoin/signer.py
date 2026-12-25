@@ -4,6 +4,7 @@ import logging
 from bitcoin.signmessage import BitcoinMessage, SignMessage
 from bitcoin.signmessage import VerifyMessage
 from bitcoin.wallet import CBitcoinSecret
+from pycoin.ecdsa.secp256k1 import secp256k1_generator
 from pycoin.networks.registry import network_for_netcode
 from pycoin.solve.utils import build_hash160_lookup
 
@@ -27,7 +28,7 @@ class BitcoinSigner(Signer):
         network = network_for_netcode(netcode)
         key = network.parse.wif(wif)
         secret_exponent = key.secret_exponent()
-        lookup = build_hash160_lookup([secret_exponent])
+        lookup = build_hash160_lookup([secret_exponent], [secp256k1_generator])
         signed_transaction = transaction_to_sign.sign(lookup)
         # Because signing failures silently continue, first check that the inputs are signed
         for input in signed_transaction.txs_in:
